@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instaluje skill humanizer do Claude Code i włącza go na stałe.
+# Instaluje skill humanizer do Claude Code (i Antigravity, jeśli jest) i włącza go na stałe.
 # Użycie: curl -fsSL https://raw.githubusercontent.com/qwerpik/humanizer/main/install.sh | bash
 set -euo pipefail
 
@@ -37,4 +37,22 @@ else
   echo "Reguła w $rules już jest."
 fi
 
-echo "Gotowe. Otwórz nową sesję Claude Code."
+# Antigravity (Google): skill globalny + reguła zawsze włączona
+gem="${GEMINI_DIR:-$HOME/.gemini}"
+if [ -d "$gem" ]; then
+  mkdir -p "$gem/config/skills"
+  ln -sfn "$skill_dir" "$gem/config/skills/humanizer"
+  if ! grep -q "humanizer:start" "$gem/GEMINI.md" 2>/dev/null; then
+    cat >> "$gem/GEMINI.md" <<'RULE'
+
+<!-- humanizer:start -->
+# Humanizer (zawsze włączony)
+
+Każdy tekst dla ludzi (maile, pisma, wnioski, reklamacje, posty, dokumenty) piszesz według skilla `humanizer` (~/.gemini/config/skills/humanizer/SKILL.md): bez myślników (— i –), bez typowych zwrotów AI, z polskimi zasadami z §27. Przy pisaniu oddajesz od razu gotowy tekst. Gdy wkleję tekst do poprawy, przepuść go przez cały skill. Kodu, komend i ścieżek nie ruszasz.
+<!-- humanizer:end -->
+RULE
+  fi
+  echo "Antigravity: skill w $gem/config/skills/humanizer, reguła w $gem/GEMINI.md"
+fi
+
+echo "Gotowe. Otwórz nową sesję Claude Code albo Antigravity."
